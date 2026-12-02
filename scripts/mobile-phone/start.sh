@@ -537,7 +537,24 @@ elif [ -z "$NOVNC_URL" ]; then
   echo "Direct noVNC tunnel unavailable; the primary viewer tunnel remains active." >> supervisor.log
 fi
 
-adb start-server >/dev/null 2>&1 || true
+# Ensure adb can create its host key and start its daemon on fresh runners.
+mkdir -p "$HOME/.android"
+chmod 700 "$HOME/.android"
+export ANDROID_USER_HOME="$HOME/.android"
+ADB_SERVER_LOG="$WORKDIR_PHONE/adb-server.log"
+: > "$ADB_SERVER_LOG"
+adb start-server >>"$ADB_SERVER_LOG" 2>&1 || true
+ADB_READY=0
+for _ in $(seq 1 30); do
+  if adb devices >/dev/null 2>&1; then ADB_READY=1; break; fi
+  sleep 1
+done
+if [ "$ADB_READY" != "1" ]; then
+  echo "Android Debug Bridge did not start; emulator screen cannot be mirrored." >&2
+  tail -n 60 "$ADB_SERVER_LOG" >&2 || true
+  tail -n 60 emulator.log >&2 || true
+  exit 1
+fi
 (
   BOOTED=0
   for _ in $(seq 1 "$BOOT_WAIT_ATTEMPTS"); do
@@ -549,6 +566,9 @@ adb start-server >/dev/null 2>&1 || true
   done
   if [ "$BOOTED" != "1" ]; then
     echo "Android did not finish booting; scrcpy cannot start the noVNC display."
+    tail -n 80 "$WORKDIR_PHONE/adb-server.log" 2>/dev/null || true
+    tail -n 80 "$WORKDIR_PHONE/emulator.log" 2>/dev/null || true
+    adb devices -l 2>&1 || true
     exit 1
   fi
   S="adb -s $SERIAL shell"
