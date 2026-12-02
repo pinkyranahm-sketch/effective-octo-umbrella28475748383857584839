@@ -178,7 +178,7 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["PHONE_WORKDIR"])
-          names = ("cuttlefish.log", "sdkmanager.log", "kvm-check.log", "emulator.log", "setup-skip.log", "scrcpy.log")
+          names = ("cuttlefish.log", "sdkmanager.log", "kvm-check.log", "emulator.log", "adb-server.log", "setup-skip.log", "scrcpy.log")
           error_terms = ("error", "fatal", "exception", "failed", "failure", "unsupported", "unable", "could not", "did not", "timed out", "timeout")
           warning_terms = ("warning",)
           sensitive = ("password", "token", "secret", "aiven_database_url", "trycloudflare.com", "http://", "https://")
