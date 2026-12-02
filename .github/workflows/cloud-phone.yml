@@ -199,7 +199,7 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["PHONE_WORKDIR"])
-          names = ("cuttlefish.log", "sdkmanager.log", "kvm-check.log", "emulator.log", "setup-skip.log", "scrcpy.log")
+          names = ("cuttlefish.log", "sdkmanager.log", "kvm-check.log", "emulator.log", "adb-server.log", "setup-skip.log", "scrcpy.log")
           interesting = ("error", "failed", "not found", "unsupported", "warning", "unable", "could not", "did not", "timed out", "timeout", "fatal", "exception", "boot", "image", "accel", "kvm", "qemu", "emulator", "scrcpy", "cuttlefish", "cvd", "fetch")
           sensitive = ("password", "token", "secret", "aiven_database_url", "trycloudflare.com", "http://", "https://")
           found = False
